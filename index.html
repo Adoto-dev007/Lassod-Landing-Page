@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blogr — A Modern Publishing Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,300;0,600;1,300&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Overpass', sans-serif;
+      font-size: 16px;
+      color: #1f3e5a;
+      background: #fff;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    /* ─── CSS VARIABLES ────────────────────────────────────────── */
+    :root {
+      --clr-red-light: hsl(356, 100%, 66%);
+      --clr-red-hover: hsl(355, 100%, 74%);
+      --clr-blue-dark: hsl(208, 49%, 24%);
+      --clr-white: hsl(0, 0%, 100%);
+      --clr-footer-bg: hsl(240, 10%, 16%);
+      --clr-body-text: hsl(207, 13%, 34%);
+      --clr-headings: hsl(208, 49%, 24%);
+      --gradient-hero: linear-gradient(135deg, hsl(13,100%,72%), hsl(353,100%,62%));
+      --gradient-body: linear-gradient(to bottom, hsl(237,17%,21%), hsl(237,23%,32%));
+      --font-ui: 'Ubuntu', sans-serif;
+      --radius: 100px;
+      --transition: 0.22s ease;
+    }
+
+    /* ─── TYPOGRAPHY ───────────────────────────────────────────── */
+    h1, h2, h3 { font-weight: 600; line-height: 1.2; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); color: var(--clr-white); letter-spacing: -0.5px; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--clr-headings); }
+    h3 { font-size: 1.2rem; color: var(--clr-headings); margin-bottom: 1rem; }
+    p  { font-size: 1rem; line-height: 1.75; font-weight: 300; color: var(--clr-body-text); }
+
+    /* ─── LAYOUT HELPERS ───────────────────────────────────────── */
+    .container  { width: min(100%, 72rem); margin-inline: auto; padding-inline: 1.5rem; }
+    .section    { padding-block: 5rem; }
+    .text-center { text-align: center; }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /*  HEADER / NAV                                               */
+    /* ═══════════════════════════════════════════════════════════ */
+    .site-header {
+      position: relative;
+      background: var(--gradient-hero);
+      border-radius: 0 0 0 6rem;
+      overflow: hidden;
+      padding-top: 3.5rem;
+      padding-bottom: 11rem;
+      z-index: 0;
+    }
+    .site-header::before {
+      content: '';
+      position: absolute;
+      width: 55rem; height: 55rem;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='400' cy='100' r='350' fill='none' stroke='rgba(255,255,255,0.08)' stroke-width='2'/%3E%3Ccircle cx='400' cy='100' r='280' fill='none' stroke='rgba(255,255,255,0.06)' stroke-width='2'/%3E%3C/svg%3E") no-repeat center;
+      top: -10rem; right: -10rem;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ── NAV ──────────────────────────────────── */
+    .navbar {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+    }
+    .navbar__logo {
+      margin-right: auto;
+      font-family: var(--font-ui);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--clr-white);
+      letter-spacing: -1px;
+    }
+    .navbar__logo span { color: rgba(255,255,255,0.6); }
+
+    /* desktop links */
+    .navbar__links {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+      align-items: center;
+    }
+    .navbar__links li { position: relative; }
+
+    .nav-dropdown-toggle {
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0;
+      transition: color var(--transition);
+    }
+    .nav-dropdown-toggle:hover { color: var(--clr-white); }
+    .nav-dropdown-toggle svg {
+      transition: transform var(--transition);
+      flex-shrink: 0;
+    }
+    .navbar__links li.open .nav-dropdown-toggle svg { transform: rotate(180deg); }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 1rem);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--clr-white);
+      border-radius: 0.4rem;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+      min-width: 10rem;
+      padding: 1.5rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.85rem;
+      z-index: 100;
+    }
+    .navbar__links li.open .dropdown-menu { display: flex; }
+    .dropdown-menu a {
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      color: var(--clr-headings);
+      white-space: nowrap;
+      transition: color var(--transition);
+    }
+    .dropdown-menu a:hover { color: var(--clr-red-light); font-weight: 700; }
+
+    /* CTA group */
+    .navbar__cta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-left: auto;
+    }
+    .btn {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.75rem 1.75rem;
+      border-radius: var(--radius);
+      transition: background var(--transition), color var(--transition);
+    }
+    .btn--ghost {
+      color: var(--clr-white);
+      border: 1px solid transparent;
+    }
+    .btn--ghost:hover { opacity: 0.75; }
+    .btn--solid {
+      background: var(--clr-white);
+      color: var(--clr-red-light);
+    }
+    .btn--solid:hover {
+      background: var(--clr-red-hover);
+      color: var(--clr-white);
+    }
+    .btn--red {
+      background: var(--clr-red-light);
+      color: var(--clr-white);
+      border: 1px solid var(--clr-white);
+    }
+    .btn--red:hover {
+      background: var(--clr-red-hover);
+    }
+    .btn--outline {
+      color: var(--clr-red-light);
+      border: 1px solid var(--clr-red-light);
+    }
+    .btn--outline:hover {
+      background: var(--clr-red-light);
+      color: var(--clr-white);
+    }
+
+    /* mobile hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      margin-left: auto;
+      padding: 0.4rem;
+    }
+    .hamburger span {
+      display: block;
+      width: 28px; height: 3px;
+      background: var(--clr-white);
+      border-radius: 3px;
+      transition: transform var(--transition), opacity var(--transition);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+    /* mobile menu overlay */
+    .mobile-menu {
+      display: none;
+      position: absolute;
+      top: 5rem; left: 1.5rem; right: 1.5rem;
+      background: var(--clr-white);
+      border-radius: 0.4rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      padding: 2rem 1.5rem;
+      z-index: 200;
+      text-align: center;
+    }
+    .mobile-menu.open { display: block; }
+    .mobile-menu hr { border: none; border-top: 1px solid #e0e0e0; margin-block: 1.5rem; }
+
+    .mobile-nav-section { margin-bottom: 0.5rem; }
+    .mobile-nav-toggle {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--clr-headings);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.75rem;
+    }
+    .mobile-nav-toggle svg { transition: transform var(--transition); }
+    .mobile-nav-section.open .mobile-nav-toggle svg { transform: rotate(180deg); }
+
+    .mobile-sub {
+      display: none;
+      flex-direction: column;
+      gap: 0.75rem;
+      background: hsl(240,10%,96%);
+      border-radius: 0.3rem;
+      padding: 1rem 1.5rem;
+      margin-top: 0.5rem;
+    }
+    .mobile-nav-section.open .mobile-sub { display: flex; }
+    .mobile-sub a {
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      color: var(--clr-headings);
+    }
+
+    .mobile-cta {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .mobile-cta .btn--solid {
+      background: var(--gradient-hero);
+      color: var(--clr-white);
+    }
+
+    /* ── HERO ─────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding-top: 4rem;
+    }
+    .hero__subtitle {
+      font-family: 'Overpass', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.85);
+      margin-top: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .hero__cta {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* ═══════════════════════════════════════════ */
+    /*  SECTION: DESIGNED FOR THE FUTURE           */
+    /* ═══════════════════════════════════════════ */
+    .future {
+      text-align: center;
+      padding-block: 6rem 4rem;
+    }
+    .future h2 { margin-bottom: 3rem; }
+    .future-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      text-align: left;
+    }
+    .future-card h3 { margin-bottom: 0.75rem; font-size: 1.1rem; }
+    .future-card p  { font-size: 0.95rem; }
+
+    /* ═══════════════════════════════════════════ */
+    /*  SECTION: EDITOR HIGHLIGHT (dark bg)        */
+    /* ═══════════════════════════════════════════ */
+    .editor-section {
+      background: var(--gradient-body);
+      border-radius: 0 6rem 0 6rem;
+      color: var(--clr-white);
+      position: relative;
+      overflow: hidden;
+      padding-block: 5rem;
+    }
+    .editor-section::before {
+      content: '';
+      position: absolute;
+      inset: -8rem -8rem auto auto;
+      width: 50rem; height: 50rem;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='200' cy='400' r='320' fill='none' stroke='rgba(255,255,255,0.05)' stroke-width='2'/%3E%3C/svg%3E") no-repeat center;
+      pointer-events: none;
+    }
+    .editor-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 4rem;
+    }
+    .editor-img-wrap { position: relative; }
+    .editor-img-wrap img { width: 100%; filter: drop-shadow(0 30px 60px rgba(0,0,0,0.35)); }
+    .editor-text h2 { color: var(--clr-white); margin-bottom: 2rem; }
+    .editor-text h3 { color: var(--clr-white); }
+    .editor-text p  { color: rgba(255,255,255,0.75); }
+    .editor-text .feature { margin-bottom: 2rem; }
+
+    /* ═══════════════════════════════════════════ */
+    /*  SECTION: PHONES HIGHLIGHT                  */
+    /* ═══════════════════════════════════════════ */
+    .phones-section {
+      padding-block: 6rem;
+      position: relative;
+      overflow: visible;
+    }
+    .phones-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 4rem;
+    }
+    .phones-img-wrap {
+      position: relative;
+    }
+    .phones-img-wrap img {
+      width: 120%;
+      margin-left: -20%;
+      filter: drop-shadow(0 30px 60px rgba(0,0,0,0.15));
+    }
+    .phones-text h2 { margin-bottom: 2rem; }
+    .phones-text .feature { margin-bottom: 2rem; }
+
+    /* ═══════════════════════════════════════════ */
+    /*  SECTION: LAPTOP HIGHLIGHT                  */
+    /* ═══════════════════════════════════════════ */
+    .laptop-section {
+      background: var(--gradient-hero);
+      border-radius: 0 6rem 0 6rem;
+      padding-block: 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .laptop-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 4rem;
+    }
+    .laptop-text h2 { color: var(--clr-white); margin-bottom: 2rem; }
+    .laptop-text h3 { color: var(--clr-white); }
+    .laptop-text p  { color: rgba(255,255,255,0.8); }
+    .laptop-text .feature { margin-bottom: 2rem; }
+    .laptop-img-wrap img {
+      width: 120%;
+      filter: drop-shadow(0 30px 80px rgba(0,0,0,0.3));
+    }
+
+    /* ═══════════════════════════════════════════ */
+    /*  FOOTER                                     */
+    /* ═══════════════════════════════════════════ */
+    .site-footer {
+      background: var(--clr-footer-bg);
+      border-radius: 0 6rem 0 0;
+      padding-block: 4rem;
+      color: rgba(255,255,255,0.6);
+    }
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 1fr repeat(3, auto);
+      gap: 4rem;
+      align-items: start;
+    }
+    .footer-logo {
+      font-family: var(--font-ui);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--clr-white);
+      letter-spacing: -1px;
+      margin-bottom: 0;
+    }
+    .footer-logo span { color: rgba(255,255,255,0.5); }
+    .footer-col h4 {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--clr-white);
+      margin-bottom: 1.5rem;
+    }
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .footer-col ul a {
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.55);
+      transition: color var(--transition);
+    }
+    .footer-col ul a:hover { color: var(--clr-white); }
+
+    /* ─── SVG ILLUSTRATIONS (inline) ──────────── */
+    .illus { width: 100%; }
+
+    /* ═══════════════════════════════════════════ */
+    /*  RESPONSIVE                                 */
+    /* ═══════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .future-grid { grid-template-columns: 1fr; max-width: 36rem; margin-inline: auto; }
+      .editor-inner,
+      .phones-inner,
+      .laptop-inner { grid-template-columns: 1fr; text-align: center; }
+      .editor-img-wrap,
+      .phones-img-wrap,
+      .laptop-img-wrap { order: -1; }
+      .phones-img-wrap img { width: 80%; margin-left: auto; margin-right: auto; }
+      .laptop-img-wrap img { width: 90%; }
+      .footer-inner { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+    }
+
+    @media (max-width: 640px) {
+      /* show hamburger, hide desktop nav */
+      .hamburger { display: flex; }
+      .navbar__links,
+      .navbar__cta { display: none; }
+
+      .site-header { padding-bottom: 8rem; border-radius: 0 0 0 4rem; }
+      .editor-section,
+      .laptop-section { border-radius: 0 4rem 0 4rem; }
+      .site-footer   { border-radius: 0 4rem 0 0; }
+
+      .future-grid { max-width: 100%; }
+      .footer-inner { grid-template-columns: 1fr; text-align: center; }
+      .footer-col ul { align-items: center; }
+    }
+
+    /* ─── UTILITY: SPACER ──────────────────────── */
+    .mt-1  { margin-top: 1rem; }
+    .mt-2  { margin-top: 2rem; }
+    .mb-2  { margin-bottom: 2rem; }
+    .gap-1 { gap: 1rem; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!--  HEADER                                                      -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<header class="site-header">
+  <div class="container">
+
+    <!-- NAV -->
+    <nav class="navbar" aria-label="Main navigation">
+      <a href="#" class="navbar__logo">blogr<span>.</span></a>
+
+      <!-- Desktop Nav Links -->
+      <ul class="navbar__links">
+        <!-- Product dropdown -->
+        <li>
+          <button class="nav-dropdown-toggle" aria-expanded="false" aria-controls="dd-product">
+            Product
+            <svg width="10" height="7" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          </button>
+          <div class="dropdown-menu" id="dd-product">
+            <a href="#">Overview</a>
+            <a href="#">Pricing</a>
+            <a href="#">Marketplace</a>
+            <a href="#">Features</a>
+            <a href="#">Integrations</a>
+          </div>
+        </li>
+        <!-- Company dropdown -->
+        <li>
+          <button class="nav-dropdown-toggle" aria-expanded="false" aria-controls="dd-company">
+            Company
+            <svg width="10" height="7" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          </button>
+          <div class="dropdown-menu" id="dd-company">
+            <a href="#">About</a>
+            <a href="#">Team</a>
+            <a href="#">Blog</a>
+            <a href="#">Careers</a>
+          </div>
+        </li>
+        <!-- Connect dropdown -->
+        <li>
+          <button class="nav-dropdown-toggle" aria-expanded="false" aria-controls="dd-connect">
+            Connect
+            <svg width="10" height="7" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          </button>
+          <div class="dropdown-menu" id="dd-connect">
+            <a href="#">Contact</a>
+            <a href="#">Newsletter</a>
+            <a href="#">LinkedIn</a>
+          </div>
+        </li>
+      </ul>
+
+      <!-- Desktop CTA -->
+      <div class="navbar__cta">
+        <a href="#" class="btn btn--ghost">Login</a>
+        <a href="#" class="btn btn--solid">Sign Up</a>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+      <div class="mobile-nav-section">
+        <button class="mobile-nav-toggle">
+          Product
+          <svg width="10" height="7" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="#1f3e5a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <div class="mobile-sub">
+          <a href="#">Overview</a><a href="#">Pricing</a>
+          <a href="#">Marketplace</a><a href="#">Features</a><a href="#">Integrations</a>
+        </div>
+      </div>
+      <div class="mobile-nav-section">
+        <button class="mobile-nav-toggle">
+          Company
+          <svg width="10" height="7" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="#1f3e5a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <div class="mobile-sub">
+          <a href="#">About</a><a href="#">Team</a><a href="#">Blog</a><a href="#">Careers</a>
+        </div>
+      </div>
+      <div class="mobile-nav-section">
+        <button class="mobile-nav-toggle">
+          Connect
+          <svg width="10" height="7" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="#1f3e5a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <div class="mobile-sub">
+          <a href="#">Contact</a><a href="#">Newsletter</a><a href="#">LinkedIn</a>
+        </div>
+      </div>
+      <hr />
+      <div class="mobile-cta">
+        <a href="#" class="btn btn--ghost" style="color:#1f3e5a;border:none;">Login</a>
+        <a href="#" class="btn btn--solid">Sign Up</a>
+      </div>
+    </div>
+
+    <!-- HERO TEXT -->
+    <div class="hero">
+      <h1>A modern publishing<br>platform for health writers</h1>
+      <p class="hero__subtitle">Grow your audience and build your personal brand<br>with the tools designed for health content creators.</p>
+      <div class="hero__cta">
+        <a href="#" class="btn btn--solid">Start for Free</a>
+        <a href="#" class="btn btn--red">Learn More</a>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!--  DESIGNED FOR THE FUTURE                                    -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="future section" aria-labelledby="future-heading">
+  <div class="container">
+    <h2 id="future-heading">Designed for the future</h2>
+
+    <div class="future-grid mt-2">
+      <div class="future-card">
+        <!-- SVG illustration: open book with cross -->
+        <svg class="illus" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:64px;margin-bottom:1.5rem">
+          <rect width="80" height="80" rx="40" fill="hsl(356,100%,95%)"/>
+          <path d="M20 52V28a2 2 0 012-2h14l4 4h18a2 2 0 012 2v20a2 2 0 01-2 2H22a2 2 0 01-2-2z" fill="hsl(356,100%,66%)" opacity=".3"/>
+          <path d="M40 28v24M28 34h8M28 40h12" stroke="hsl(356,100%,66%)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="53" cy="32" r="6" fill="hsl(356,100%,66%)" opacity=".8"/>
+          <path d="M50 32h6M53 29v6" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <h3>Introducing an extensible editor</h3>
+        <p>Blogr features an intuitive interface designed to help health writers craft structured, visually appealing content. Markdown, embeds, and custom blocks — all built in.</p>
+      </div>
+      <div class="future-card">
+        <svg class="illus" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:64px;margin-bottom:1.5rem">
+          <rect width="80" height="80" rx="40" fill="hsl(356,100%,95%)"/>
+          <circle cx="40" cy="38" r="14" stroke="hsl(356,100%,66%)" stroke-width="2" fill="none"/>
+          <path d="M33 38c0-4 3-7 7-7s7 3 7 7" stroke="hsl(356,100%,66%)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <circle cx="40" cy="38" r="3" fill="hsl(356,100%,66%)"/>
+          <path d="M24 54c2-4 8-8 16-8s14 4 16 8" stroke="hsl(356,100%,66%)" stroke-width="2" stroke-linecap="round" fill="none" opacity=".5"/>
+        </svg>
+        <h3>Robust content management</h3>
+        <p>Flexible content tools let you manage, schedule, and categorize health articles with ease. Ideal for solo writers or entire editorial teams building wellness communities.</p>
+      </div>
+      <div class="future-card">
+        <svg class="illus" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:64px;margin-bottom:1.5rem">
+          <rect width="80" height="80" rx="40" fill="hsl(356,100%,95%)"/>
+          <rect x="22" y="26" width="36" height="28" rx="3" stroke="hsl(356,100%,66%)" stroke-width="2" fill="none"/>
+          <path d="M28 34h24M28 40h18M28 46h10" stroke="hsl(356,100%,66%)" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+          <circle cx="52" cy="46" r="6" fill="hsl(356,100%,66%)"/>
+          <path d="M49 46h6M52 43v6" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <h3>Social image generation</h3>
+        <p>Automatically generate beautiful social cards for every post. Drive more clicks from Instagram, Twitter, and Pinterest by sharing visually polished health content previews.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!--  EDITOR SECTION (dark)                                      -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="editor-section" aria-labelledby="editor-heading">
+  <div class="container">
+    <div class="editor-inner">
+      <!-- Illustration left -->
+      <div class="editor-img-wrap">
+        <svg viewBox="0 0 480 520" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:480px">
+          <!-- laptop screen -->
+          <rect x="60" y="60" width="360" height="240" rx="12" fill="#1a2e45" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+          <!-- screen glow -->
+          <rect x="80" y="78" width="320" height="204" rx="6" fill="#0f1f30"/>
+          <!-- code lines -->
+          <rect x="100" y="100" width="120" height="8" rx="4" fill="hsl(356,100%,66%)" opacity=".8"/>
+          <rect x="100" y="118" width="200" height="7" rx="3.5" fill="rgba(255,255,255,0.25)"/>
+          <rect x="100" y="133" width="160" height="7" rx="3.5" fill="rgba(255,255,255,0.18)"/>
+          <rect x="100" y="150" width="240" height="7" rx="3.5" fill="rgba(255,255,255,0.22)"/>
+          <rect x="100" y="167" width="100" height="7" rx="3.5" fill="hsl(356,100%,66%)" opacity=".5"/>
+          <rect x="100" y="185" width="180" height="7" rx="3.5" fill="rgba(255,255,255,0.2)"/>
+          <rect x="100" y="202" width="220" height="7" rx="3.5" fill="rgba(255,255,255,0.15)"/>
+          <rect x="100" y="220" width="140" height="7" rx="3.5" fill="rgba(255,255,255,0.22)"/>
+          <rect x="100" y="238" width="80" height="7" rx="3.5" fill="hsl(13,100%,72%)" opacity=".6"/>
+          <!-- laptop base -->
+          <path d="M40 300h400l-20 24H60L40 300z" fill="#1a2e45" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <!-- hinge -->
+          <rect x="210" y="296" width="60" height="6" rx="3" fill="rgba(255,255,255,0.08)"/>
+          <!-- floating card -->
+          <rect x="280" y="200" width="160" height="100" rx="12" fill="hsl(356,100%,66%)" opacity=".9" filter="url(#shadow1)"/>
+          <rect x="296" y="218" width="80" height="8" rx="4" fill="white" opacity=".9"/>
+          <rect x="296" y="234" width="120" height="6" rx="3" fill="white" opacity=".6"/>
+          <rect x="296" y="248" width="100" height="6" rx="3" fill="white" opacity=".5"/>
+          <rect x="296" y="270" width="60" height="18" rx="9" fill="white" opacity=".3"/>
+          <!-- notification dot -->
+          <circle cx="430" cy="180" r="14" fill="hsl(13,100%,72%)"/>
+          <path d="M425 180h10M430 175v10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <defs>
+            <filter id="shadow1" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="rgba(0,0,0,0.4)"/>
+            </filter>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Text right -->
+      <div class="editor-text">
+        <h2 id="editor-heading">State of the art infrastructure</h2>
+        <div class="feature">
+          <h3>99.9% uptime worldwide</h3>
+          <p>Blogr runs on a globally distributed network ensuring your health articles are always fast and always available — no matter where in the world your readers are.</p>
+        </div>
+        <div class="feature">
+          <h3>Powerful multi-author tools</h3>
+          <p>Invite collaborators, assign roles, and review content in a real-time editorial workflow designed for modern health publications and wellness brands.</p>
+        </div>
+        <div class="feature">
+          <h3>Optimised for search</h3>
+          <p>Built-in SEO tools, structured data support, and clean markup help your health content rank higher on Google and reach the patients and readers who need it most.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!--  FREE, OPEN SOURCE SECTION                                  -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="phones-section section" aria-labelledby="phones-heading">
+  <div class="container">
+    <div class="phones-inner">
+      <!-- Illustration -->
+      <div class="phones-img-wrap">
+        <svg viewBox="0 0 460 500" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:460px">
+          <!-- back phone -->
+          <rect x="50" y="60" width="160" height="300" rx="20" fill="#e8f0f8" stroke="#c5d4e8" stroke-width="1.5"/>
+          <rect x="65" y="90" width="130" height="240" rx="8" fill="#f8fafc"/>
+          <rect x="75" y="106" width="110" height="16" rx="5" fill="hsl(356,100%,85%)"/>
+          <rect x="75" y="130" width="90" height="7" rx="3.5" fill="#d0dce8"/>
+          <rect x="75" y="145" width="110" height="7" rx="3.5" fill="#d0dce8"/>
+          <rect x="75" y="162" width="70" height="60" rx="6" fill="hsl(356,100%,93%)"/>
+          <circle cx="105" cy="192" r="15" fill="hsl(356,100%,66%)" opacity=".3"/>
+          <rect x="150" y="168" width="35" height="8" rx="4" fill="#d0dce8"/>
+          <rect x="150" y="184" width="30" height="7" rx="3.5" fill="#d0dce8"/>
+          <!-- front phone -->
+          <rect x="240" y="100" width="170" height="330" rx="22" fill="#1a2e45" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+          <rect x="255" y="130" width="140" height="270" rx="10" fill="#0f1f30"/>
+          <!-- notch -->
+          <rect x="298" y="112" width="54" height="8" rx="4" fill="rgba(255,255,255,0.12)"/>
+          <!-- app content -->
+          <rect x="266" y="146" width="118" height="12" rx="6" fill="hsl(356,100%,66%)" opacity=".8"/>
+          <rect x="266" y="166" width="96" height="7" rx="3.5" fill="rgba(255,255,255,0.3)"/>
+          <rect x="266" y="181" width="118" height="7" rx="3.5" fill="rgba(255,255,255,0.2)"/>
+          <!-- card -->
+          <rect x="266" y="200" width="118" height="70" rx="10" fill="rgba(255,255,255,0.08)"/>
+          <circle cx="285" cy="220" r="10" fill="hsl(356,100%,66%)" opacity=".7"/>
+          <rect x="302" y="214" width="60" height="8" rx="4" fill="rgba(255,255,255,0.5)"/>
+          <rect x="302" y="228" width="46" height="6" rx="3" fill="rgba(255,255,255,0.25)"/>
+          <rect x="275" y="248" width="96" height="14" rx="7" fill="hsl(356,100%,66%)" opacity=".5"/>
+          <!-- stats row -->
+          <rect x="266" y="284" width="34" height="40" rx="6" fill="rgba(255,255,255,0.07)"/>
+          <rect x="308" y="284" width="34" height="40" rx="6" fill="rgba(255,255,255,0.07)"/>
+          <rect x="350" y="284" width="34" height="40" rx="6" fill="rgba(255,255,255,0.07)"/>
+          <rect x="272" y="292" width="22" height="6" rx="3" fill="hsl(13,100%,72%)" opacity=".7"/>
+          <rect x="314" y="292" width="22" height="6" rx="3" fill="hsl(356,100%,66%)" opacity=".7"/>
+          <rect x="356" y="292" width="22" height="6" rx="3" fill="rgba(255,255,255,0.3)"/>
+          <!-- nav bar -->
+          <rect x="255" y="380" width="140" height="18" rx="0" fill="rgba(255,255,255,0.04)"/>
+          <circle cx="283" cy="389" r="5" fill="rgba(255,255,255,0.3)"/>
+          <circle cx="325" cy="389" r="5" fill="hsl(356,100%,66%)" opacity=".8"/>
+          <circle cx="367" cy="389" r="5" fill="rgba(255,255,255,0.3)"/>
+        </svg>
+      </div>
+
+      <!-- Text -->
+      <div class="phones-text">
+        <h2 id="phones-heading">Free, open, simple</h2>
+        <div class="feature">
+          <h3>Open source by nature</h3>
+          <p>Blogr is open source and powered by a passionate community of developers. Health writers and developers alike can extend, fork, and customise the platform to their needs.</p>
+        </div>
+        <div class="feature">
+          <h3>Powerful tooling</h3>
+          <p>Our pre-built integrations let you connect your preferred email marketing, analytics, and social scheduling tools — so you can focus entirely on producing great health content.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ */
+<!--  LAPTOP SECTION (pink gradient)                              -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="laptop-section" aria-labelledby="laptop-heading">
+  <div class="container">
+    <div class="laptop-inner">
+      <div class="laptop-text">
+        <h2 id="laptop-heading">State of the art infrastructure</h2>
+        <div class="feature">
+          <h3>Lightning-fast performance</h3>
+          <p>Our edge-cached CDN delivers every article in milliseconds. Readers on slow connections get the same smooth experience as those on fibre broadband.</p>
+        </div>
+        <div class="feature">
+          <h3>Built for scale</h3>
+          <p>Whether you have 100 or 1 million readers, Blogr scales seamlessly. No infrastructure worries — just write, publish, and grow your health audience.</p>
+        </div>
+      </div>
+      <div class="laptop-img-wrap">
+        <svg viewBox="0 0 500 380" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:520px">
+          <!-- desk surface -->
+          <ellipse cx="250" cy="340" rx="220" ry="18" fill="rgba(0,0,0,0.1)"/>
+          <!-- laptop base -->
+          <rect x="60" y="290" width="380" height="28" rx="5" fill="rgba(255,255,255,0.15)"/>
+          <!-- laptop body -->
+          <rect x="80" y="60" width="340" height="232" rx="12" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+          <!-- screen bg -->
+          <rect x="96" y="76" width="308" height="198" rx="6" fill="rgba(255,255,255,0.85)"/>
+          <!-- header bar -->
+          <rect x="96" y="76" width="308" height="38" rx="6" fill="hsl(208,49%,24%)" style="border-radius:6px 6px 0 0"/>
+          <!-- dots -->
+          <circle cx="116" cy="95" r="5" fill="hsl(356,100%,70%)"/>
+          <circle cx="132" cy="95" r="5" fill="hsl(45,100%,65%)"/>
+          <circle cx="148" cy="95" r="5" fill="hsl(130,60%,60%)"/>
+          <!-- url bar -->
+          <rect x="168" y="86" width="180" height="18" rx="9" fill="rgba(255,255,255,0.15)"/>
+          <rect x="178" y="92" width="100" height="6" rx="3" fill="rgba(255,255,255,0.5)"/>
+          <!-- content area -->
+          <rect x="106" y="124" width="288" height="18" rx="5" fill="hsl(356,100%,66%)" opacity=".7"/>
+          <rect x="106" y="152" width="228" height="8" rx="4" fill="#c8d8e8"/>
+          <rect x="106" y="168" width="288" height="8" rx="4" fill="#c8d8e8" opacity=".7"/>
+          <rect x="106" y="184" width="200" height="8" rx="4" fill="#c8d8e8" opacity=".6"/>
+          <!-- sidebar card -->
+          <rect x="258" y="204" width="126" height="64" rx="8" fill="hsl(356,100%,66%)" opacity=".15"/>
+          <rect x="270" y="216" width="80" height="8" rx="4" fill="hsl(356,100%,66%)" opacity=".8"/>
+          <rect x="270" y="232" width="60" height="6" rx="3" fill="hsl(208,49%,24%)" opacity=".5"/>
+          <rect x="270" y="248" width="40" height="12" rx="6" fill="hsl(356,100%,66%)" opacity=".7"/>
+          <!-- main card bottom -->
+          <rect x="106" y="204" width="138" height="64" rx="8" fill="hsl(208,49%,24%)" opacity=".06"/>
+          <rect x="116" y="216" width="90" height="8" rx="4" fill="hsl(208,49%,24%)" opacity=".3"/>
+          <rect x="116" y="232" width="110" height="6" rx="3" fill="#c8d8e8"/>
+          <rect x="116" y="248" width="70" height="6" rx="3" fill="#c8d8e8" opacity=".7"/>
+          <!-- bottom bar -->
+          <rect x="96" y="262" width="308" height="12" rx="0" fill="rgba(255,255,255,0.5)" style="border-radius:0 0 6px 6px"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!--  FOOTER                                                      -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<footer class="site-footer" aria-label="Site footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-logo">blogr<span>.</span></p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#">Overview</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Marketplace</a></li>
+          <li><a href="#">Features</a></li>
+          <li><a href="#">Integrations</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Team</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Newsletter</a></li>
+          <li><a href="#">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!--  JAVASCRIPT                                                  -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<script>
+  /* ── Desktop dropdowns ─────────────────────────── */
+  document.querySelectorAll('.nav-dropdown-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const li = btn.closest('li');
+      const isOpen = li.classList.contains('open');
+
+      // close all
+      document.querySelectorAll('.navbar__links li').forEach(el => {
+        el.classList.remove('open');
+        el.querySelector('.nav-dropdown-toggle').setAttribute('aria-expanded', 'false');
+      });
+
+      if (!isOpen) {
+        li.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  // Close desktop dropdowns on outside click
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.navbar__links')) {
+      document.querySelectorAll('.navbar__links li').forEach(el => {
+        el.classList.remove('open');
+        const btn = el.querySelector('.nav-dropdown-toggle');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+  });
+
+  /* ── Mobile hamburger ──────────────────────────── */
+  const hamburger = document.getElementById('hamburgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open', isOpen);
+    hamburger.setAttribute('aria-expanded', isOpen);
+    mobileMenu.setAttribute('aria-hidden', !isOpen);
+  });
+
+  /* ── Mobile sub-menus ──────────────────────────── */
+  document.querySelectorAll('.mobile-nav-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const section = btn.closest('.mobile-nav-section');
+      const isOpen = section.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen);
+    });
+  });
+</script>
+</body>
+</html>
